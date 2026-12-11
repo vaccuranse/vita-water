@@ -1,22 +1,25 @@
-# VITA WATER LAB
+# VITA WATER LAB — 1.0.0 pilot software
 
 Open technology for sustainable water access.
 
-**v0.2.1 — research prototype.** [Open the web app](https://vaccuranse.github.io/vita-water/).
+[Open the web application](https://vaccuranse.github.io/vita-water/). This release is a **research and field-pilot software milestone, not a validated production water-service system**.
 
-VITA records Afridev handpump screening observations in English or Russian. Reports can be saved on-device and exported as JSON. Training and unverified field records are separate. A versioned service worker is designed to cache the app for offline navigation after successful online setup.
+## Included
+- Separate screening profiles for Afridev and standard India Mark II, with unsupported models restricted to observations.
+- English and Russian interfaces, local screening journal and explicit training / observed provenance.
+- Local registry of water-point codes with optional whole-degree coordinates and a schematic coordinate grid.
+- Maintenance event log and evidence-linked follow-up screening (not independent repair certification).
+- Descriptive features from single-channel numeric sensor CSV; no trained AI.
+- Local analytics, JSON report export, full workspace backup and validated restore. Versioned HTTPS service-worker cache for offline navigation after setup.
+- Reproducible tests and pilot documentation.
 
-This is not a water safety test, a repair authorization, or a validated field diagnostic. Do not operate unsafe pumps. Other models are not supported. No AI prediction is implemented.
-
-## Development
-Open index.html in a browser; offline service worker requires HTTPS or localhost. Run regression tests with `node tests.cjs` (Node 18+, no dependencies). Do not publish personal or sensitive data.
+## Run
+Open index.html in a browser; offline service worker requires HTTPS or localhost. Run `node tests.cjs` (Node 18+, no dependencies). 45 deterministic regression cases passed in JavaScript execution; browser behavior and field use remain to be verified.
 
 ## Documentation
 - [Evidence and limitations](RESEARCH.md)
 - [Field validation protocol](FIELD_PROTOCOL.md)
-- [Draft partner outreach](PARTNERSHIP.md)
+- [Partner outreach draft](PARTNERSHIP.md)
+- [Release and readiness checklist](RELEASE_1.0.md)
 
-## Next milestone
-Co-design with a local water service partner; validate repeatability and usefulness on actual Afridev pumps before expanding to additional models. No partner or field results are claimed.
-
-The repository is public; an explicit software license has not yet been selected by its owner.
+No confirmed field partner, external dataset integration, central database, water-quality testing or verified impact. Do not operate unsafe pumps. Do not publish personal or sensitive records. The repository is public; no explicit software license has yet been selected by its owner.
