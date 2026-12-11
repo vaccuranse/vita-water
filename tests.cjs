@@ -6,7 +6,7 @@ const html = fs.readFileSync(__dirname+'/index.html','utf8');
 const scripts = [...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 for (const s of scripts) new vm.Script(s);
 new vm.Script(fs.readFileSync(__dirname+'/sw.js','utf8'));
-const {diagnose,cleanSite,cleanEvent,summarize,signalStats,normalizeBackup}=vm.runInNewContext(scripts[0]+';({diagnose,cleanSite,cleanEvent,summarize,signalStats,normalizeBackup})');
+const {diagnose,cleanSite,cleanEvent,summarize,signalStats,normalizeBackup,checkedWorkspaceWrite}=vm.runInNewContext(scripts[0]+';({diagnose,cleanSite,cleanEvent,summarize,signalStats,normalizeBackup,checkedWorkspaceWrite})');
 const base={model:'afridev',water:'yes',hazard:'no',noise:'no',rest:30,restart:5,seconds:60,strokes:40,litres:16};
 const cases=[
 [{},[],[]],
@@ -68,4 +68,14 @@ check('invalid rate',()=>assert.throws(()=>signalStats('1\n2',0)));
 check('backup recomputes screening',()=>assert.equal(normalizeBackup({schema:'vita-water-1.0',sites:[site],events:[],reports:[{...r,screening:{flags:['fake']}}]}).reports[0].screening.flags.length,0));
 check('duplicate backup rejected',()=>assert.throws(()=>normalizeBackup({schema:'vita-water-1.0',sites:[site,site],events:[],reports:[]})));
 check('backup refuses false verification',()=>assert.throws(()=>normalizeBackup({schema:'vita-water-1.0',sites:[site],events:[e],reports:[demo]})));
+
+const emptyWorkspace={schema:'vita-water-1.0',sites:[],reports:[],events:[]};
+let stored=null,writes=0;
+const storage={getItem:()=>stored,setItem:(key,val)=>{stored=val;writes++}};
+check('workspace first write',()=>{const out=checkedWorkspaceWrite(storage,'test',null,emptyWorkspace);assert.equal(out.encoded,stored);assert.equal(writes,1)});
+check('stale tab refuses overwrite',()=>{const before=stored;assert.throws(()=>checkedWorkspaceWrite(storage,'test',null,emptyWorkspace));assert.equal(stored,before);assert.equal(writes,1)});
+check('invalid data not persisted',()=>{const before=stored;assert.throws(()=>checkedWorkspaceWrite(storage,'test',before,{...emptyWorkspace,sites:[site,site]}));assert.equal(stored,before);assert.equal(writes,1)});
+check('workspace write recalculates screening',()=>{const out=checkedWorkspaceWrite(storage,'test',stored,{...emptyWorkspace,sites:[site],reports:[{...r,screening:{flags:['fake']}}]});assert.equal(out.clean.reports[0].screening.flags.length,0);assert.equal(writes,2)});
+check('quota failure surfaces',()=>{assert.throws(()=>checkedWorkspaceWrite({getItem:()=>null,setItem:()=>{throw Error('quota')}},'test',null,emptyWorkspace))});
+
 console.log((cases.length+extra)+'/'+(cases.length+extra)+' regression cases passed; scripts parse successfully');
