@@ -68,8 +68,8 @@ VITA WATER LAB project
 ## Outreach log
 | Organization | Status | Next action |
 |---|---|---|
-| Whave | Draft; not sent | Owner reviews and sends |
-| WaterKit | Draft; not sent | Owner reviews and sends |
-| ATC | Draft; not sent | Owner reviews and sends |
+| Whave | Sent 2026-12-11 | Await reply; delivery not confirmed |
+| WaterKit | Sent 2026-12-11 | Await reply; delivery not confirmed |
+| ATC | Sent 2026-12-11 | Await reply; delivery not confirmed |
 
 Send individually, not a bulk mailing. If no response, one courteous follow-up after 7–10 working days, then stop unless invited. Do not send personal data or raw field records. Confirm that the public URL works before sending.
