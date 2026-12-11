@@ -1,0 +1,22 @@
+name: WPdx live data check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - atlas.html
+      - wpdx-live-check.cjs
+      - .github/workflows/wpdx-live.yml
+permissions:
+  contents: read
+jobs:
+  wpdx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node wpdx-live-check.cjs
