@@ -1,0 +1,76 @@
+'use strict';
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=__dirname;
+const allowed=new Set(['portal.html','index.html','atlas.html','field.html','sensor.html','repair.html','academy.html','fund.html','status.html','sw.js','manifest.webmanifest','icon.svg']);
+const server=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ const name=pathname==='/'?'index.html':pathname.slice(1);
+ if(!allowed.has(name)){res.writeHead(404);res.end();return}
+ const mime=name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.js')?'application/javascript':name.endsWith('.svg')?'image/svg+xml':'application/manifest+json';
+ res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store'});
+ res.end(fs.readFileSync(path.join(root,name)));
+});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true});
+  const base='http://127.0.0.1:'+server.address().port;
+  const ctx=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+  const errors=[];const track=p=>p.on('pageerror',e=>errors.push(e.message));
+  const page=await ctx.newPage();track(page);
+  const open=(p,name)=>p.goto(base+'/'+name,{waitUntil:'load'});
+  const text=(p,id)=>p.locator(id).innerText();
+  const waitText=(p,id,value)=>p.waitForFunction(([selector,needle])=>document.querySelector(selector)?.textContent.includes(needle),[id,value]);
+  await open(page,'portal.html');
+  await waitText(page,'#modules','VITA WATER LAB');
+  await page.selectOption('#language','ru');
+  await waitText(page,'h1','Интеллектуальная');
+  await page.selectOption('#language','en');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'portal horizontal overflow');
+  await page.locator('.primary').click();await page.waitForURL('**/index.html');
+  await page.selectOption('#lang','en');
+  await page.click('#demo');await waitText(page,'#output','SYNTHETIC EXAMPLE');
+  await page.click('#saveReport');await waitText(page,'#demoCount','1');assert.equal(await text(page,'#fieldCount'),'0');
+  await page.reload();await waitText(page,'#demoCount','1');
+  const second=await ctx.newPage();track(second);await open(second,'index.html');
+  await page.click('#demo');await page.click('#saveReport');await waitText(page,'#demoCount','2');
+  await waitText(second,'#workspaceWarning','Another tab changed');
+  await second.click('#demo');await second.click('#saveReport');
+  const count=await page.evaluate(()=>JSON.parse(localStorage.getItem('vita.water.workspace.v1')).reports.length);
+  assert.equal(count,2,'stale tab overwrote saved data');await second.close();
+  await page.fill('#regCode','TEST-BENCH-1');await page.fill('#regCountry','Test fixture');
+  await page.locator('#siteForm button[type=submit],#siteForm button:not([type])').first().click();
+  await waitText(page,'#siteList','TEST-BENCH-1');
+  const [backup]=await Promise.all([page.waitForEvent('download'),page.click('#exportAll')]);
+  const raw=JSON.parse(fs.readFileSync(await backup.path(),'utf8'));assert.equal(raw.reports.length,2);assert.equal(raw.sites.length,1);
+  await page.setInputFiles('#restoreFile',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(raw))});
+  page.once('dialog',d=>d.accept());await page.click('#restoreAll');await waitText(page,'#backupMsg','Backup restored');
+  console.log('PASS portal, training isolation, persistence, stale-tab guard, registry, backup/restore');
+  await open(page,'atlas.html');
+  const fixture='#wpdx_id,#clean_country_name,#clean_adm1,#status_id,#report_date,#source\nA,Uganda,North,Yes,2024-01-01,Fixture\nA,Uganda,North,No,2025-01-01,Fixture';
+  await page.setInputFiles('#file',{name:'fixture.csv',mimeType:'text/csv',buffer:Buffer.from(fixture)});
+  await page.click('#import');await waitText(page,'#shown','1 IDs');assert((await text(page,'#rows')).includes('North'));
+  console.log('PASS Atlas CSV import and deduplication (synthetic fixture)');
+  await open(page,'fund.html');
+  for(let i=0;i<6;i++)await page.fill('#cost'+i,i===0?'100':'0');
+  await page.fill('#reserve','10');await page.click('#calc');await waitText(page,'#result','Total: 110 UGX');
+  await page.fill('#cost0','200');assert(await page.locator('#export').isDisabled());
+  console.log('PASS budget calculation and invalidation');
+  for(const name of ['field.html','sensor.html','repair.html','academy.html','status.html']){await open(page,name);assert((await page.locator('h1').innerText()).includes('VITA'))}
+  await open(page,'portal.html');
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+  await waitText(page,'#offline','Offline page cache checked');
+  await ctx.setOffline(true);
+  await open(page,'index.html');await waitText(page,'#demoCount','2');
+  await open(page,'portal.html');await waitText(page,'#modules','VITA WATER LAB');
+  await ctx.setOffline(false);
+  assert.deepEqual(errors,[]);
+  console.log('PASS page smoke tests, offline navigation and no uncaught page errors');
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1});
