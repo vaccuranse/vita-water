@@ -9,5 +9,9 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(u.origin!==ROOT.origin)return;
  const canonical=u.pathname===ROOT.pathname?new URL('index.html',ROOT).href:URLS.find(p=>new URL(p).pathname===u.pathname);
  if(!canonical)return;
- e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match(canonical)).then(r=>r||Response.error())));
+ const cached=()=>caches.open(CACHE).then(c=>c.match(canonical));
+ e.respondWith(fetch(e.request).then(async response=>{
+  if(response.status>=500&&response.status<=599)return (await cached().catch(()=>undefined))||response;
+  return response;
+ },()=>cached().then(r=>r||Response.error())));
 });
