@@ -49,3 +49,8 @@ No confirmed field partner, external dataset integration, central database, wate
 - [Browser status](https://vaccuranse.github.io/vita-water/status.html): local storage probe, network indicator, motion API availability and cache entry check.
 - GitHub Actions regression workflow and static portal checks: `node portal-tests.cjs`. CI execution status is tracked in Actions; syntax and static checks do not replace browser and field validation.
 - Existing Water Lab entry point and local storage are retained for compatibility. No hosted cloud, trained model, new field records, verified repairs or funding.
+
+## Product readiness and live integration checks (11 December 2026)
+- Product-readiness PR #2 merged after regression and Chromium acceptance succeeded (runs 48717144117 and 48717144133). The suite uses a mobile viewport and synthetic fixtures, including local persistence, stale-tab protection, backup/restore and offline navigation. This is not physical device acceptance.
+- WPdx server-side live check run 48718100061 retrieved 20 actual Ugandan records, all with valid dated distinct IDs. This sample is not a census or evidence of current water safety.
+- Daily WPdx integration workflow now includes a real Chromium request using the Atlas UI and validates the aggregate JSON export; first browser-live run 48718357403 is not yet confirmed. No external records are republished by this check.
