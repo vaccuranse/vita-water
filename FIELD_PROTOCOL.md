@@ -17,3 +17,7 @@
 
 ## Evaluation
 Report sample size, incomplete tests, agreement between assessors, observed false positives/negatives against mechanic assessments (not assumed ground truth), and uncertainty. Small samples demonstrate feasibility, not population-level accuracy. Record setup time, usability feedback, cost and time to repair only when measured. Follow-up at 30 and 90 days is proposed, subject to local agreement. No impact claim until supported by records.
+
+## Version 1.0 extension
+The same feasibility design may be reviewed for standard India Mark II using the separate 2008 SKAT–RWSN manual (p. 27). Do not apply these thresholds to unidentified or extra-deep variants. Use partner-assigned codes; registry coordinates are optional and rounded to whole degrees with permission. Do not publish precise locations or personal data. For maintenance, a reported completion is not a verified restoration; the software can link a later unflagged screening record but the partner must independently confirm chronology, serviceability, sustained access and water quality.
+For sensor research, agree on sampling rate, units, sensor placement, consent and storage before any collection. Use single-channel numeric CSV only; exclude identifiable speech. Do not train or claim classifier performance before obtaining appropriate labeled data and independent validation.
