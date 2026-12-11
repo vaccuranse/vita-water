@@ -42,3 +42,10 @@ No confirmed field partner, external dataset integration, central database, wate
 - [VITA AI dataset preparation](AI_DATASET.md): local manifest validation, consent/provenance checks, duplicate detection and site-grouped split. Run `node ai/dataset.cjs --test` (13 synthetic cases); no trained model or real labeled samples.
 - Seven browser pages are included in offline cache; physical device and full browser acceptance testing still required.
 - Cumulative deterministic checks: 102 (45 Water Lab, 18 Atlas, 18 Sensor, 8 budget, 13 AI dataset); these do not test physical hardware, actual data services or production security.
+
+## 3.0 preview 1 — unified portal
+- [Open the portal](https://vaccuranse.github.io/vita-water/portal.html): navigation to seven pilot tools, cloud architecture and AI preparation, with English, Russian, French and Swahili portal text. Individual tools are not all translated; French and Swahili require local review.
+- PWA manifest and SVG icon, standalone display, mobile installation instructions and versioned offline cache for nine pages plus install assets. Actual installation and offline use on physical devices remain unverified.
+- [Browser status](https://vaccuranse.github.io/vita-water/status.html): local storage probe, network indicator, motion API availability and cache entry check.
+- GitHub Actions regression workflow and static portal checks: `node portal-tests.cjs`. CI execution status is tracked in Actions; syntax and static checks do not replace browser and field validation.
+- Existing Water Lab entry point and local storage are retained for compatibility. No hosted cloud, trained model, new field records, verified repairs or funding.
