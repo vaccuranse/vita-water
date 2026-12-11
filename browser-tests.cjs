@@ -6,10 +6,12 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=__dirname;
 const allowed=new Set(['portal.html','index.html','atlas.html','field.html','sensor.html','repair.html','academy.html','fund.html','status.html','sw.js','manifest.webmanifest','icon.svg']);
+let outageStatus=0;
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
  const name=pathname==='/'?'index.html':pathname.slice(1);
  if(!allowed.has(name)){res.writeHead(404);res.end();return}
+ if(name==='index.html'&&outageStatus){res.writeHead(outageStatus,{'Content-Type':'text/plain','Cache-Control':'no-store'});res.end('Simulated HTTP error');return}
  const mime=name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.js')?'application/javascript':name.endsWith('.svg')?'image/svg+xml':'application/manifest+json';
  res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store'});
  res.end(fs.readFileSync(path.join(root,name)));
@@ -86,6 +88,13 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(async()=>{await navigator.serviceWorker.ready});
   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
   await waitText(page,'#offline','Offline page cache checked');
+  outageStatus=503;
+  const fallback=await open(page,'index.html');assert.equal(fallback.status(),200);await waitText(page,'#demoCount','2');
+  outageStatus=404;
+  const missing=await open(page,'index.html');assert.equal(missing.status(),404);
+  outageStatus=0;
+  await open(page,'portal.html');
+  console.log('PASS HTTP 503 cached fallback and HTTP 404 preservation');
   await ctx.setOffline(true);
   await open(page,'atlas.html');await waitText(page,'#message','Saved public sample restored');await waitText(page,'#shown','1 IDs');
   await page.click('#live');await waitText(page,'#message','Load failed:');await waitText(page,'#shown','1 IDs');
