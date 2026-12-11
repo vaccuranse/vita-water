@@ -33,3 +33,12 @@ No confirmed field partner, external dataset integration, central database, wate
 - [VITA SENSOR](https://vaccuranse.github.io/vita-water/sensor.html): explicit smartphone motion permission, timed recordings of acceleration with and without gravity, timing-gap statistics and timestamped JSON/CSV exports. No microphone or GPS, no fault classifier. 18 deterministic sensor cases passed; physical phone permission, event delivery and recording not yet tested. [Bench protocol](SENSOR_PROTOCOL.md). Run `node sensor-tests.cjs`.
 - Offline cache now includes all four app pages; real-device offline acceptance remains outstanding. Online WPdx data loading requires a connection. Imported and recorded sensor data are not automatically cached or backed up.
 - Cumulative deterministic checks: 81 (45 Water Lab, 18 Atlas, 18 Sensor), not physical device or field tests.
+
+## 2.0 preview update 3
+- [VITA REPAIR](https://vaccuranse.github.io/vita-water/repair.html): six generic component categories, symptom search, mechanic reference links and local parts-request JSON; no part numbers, verified compatibility, prices or repair instructions.
+- [VITA ACADEMY](https://vaccuranse.github.io/vita-water/academy.html): five introductory research lessons and a five-question knowledge check; not professional certification.
+- [VITA FUND](https://vaccuranse.github.io/vita-water/fund.html): local itemized estimate calculator with explicit currency, contingency and JSON export; no payments or fundraising. Run `node fund-tests.cjs` (8 deterministic tests).
+- [VITA CLOUD architecture](CLOUD_ARCHITECTURE.md) and [draft PostgreSQL schema](cloud/schema.sql): tenant-aware relational structure and default-deny RLS with no permissive policies. Not deployed, not executed against a PostgreSQL server; authenticated API, actual RLS policies and security tests remain required.
+- [VITA AI dataset preparation](AI_DATASET.md): local manifest validation, consent/provenance checks, duplicate detection and site-grouped split. Run `node ai/dataset.cjs --test` (13 synthetic cases); no trained model or real labeled samples.
+- Seven browser pages are included in offline cache; physical device and full browser acceptance testing still required.
+- Cumulative deterministic checks: 102 (45 Water Lab, 18 Atlas, 18 Sensor, 8 budget, 13 AI dataset); these do not test physical hardware, actual data services or production security.
