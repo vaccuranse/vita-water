@@ -75,6 +75,13 @@ const server=http.createServer((req,res)=>{
   await page.reload();await waitText(page,'#message','Saved public sample restored');
   await waitText(page,'#shown','1 IDs');
   await page.unroute('https://data.waterpointdata.org/**');
+  for(const payload of [[],[null],[{wpdx_id:'OTHER',clean_country_name:'Kenya',status_id:'yes',report_date:'2024-01-01'}],[{wpdx_id:'BAD-DATE',clean_country_name:'Uganda',status_id:'yes',report_date:'invalid'}],Array.from({length:5001},()=>({}))]){
+   await page.route('https://data.waterpointdata.org/**',route=>route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(payload)}));
+   await page.click('#live');await waitText(page,'#message','Load failed:');
+   await waitText(page,'#shown','1 IDs');assert((await text(page,'#meta')).includes('saved historical sample'));
+   await page.unroute('https://data.waterpointdata.org/**');
+  }
+  console.log('PASS Atlas rejects five invalid API refreshes without losing restored sample');
   console.log('PASS Atlas CSV import, deduplication, explicit public sample save and reload (synthetic fixture)');
   await open(page,'fund.html');
   for(let i=0;i<6;i++)await page.fill('#cost'+i,i===0?'100':'0');
