@@ -23,3 +23,8 @@ Open index.html in a browser; offline service worker requires HTTPS or localhost
 - [Release and readiness checklist](RELEASE_1.0.md)
 
 No confirmed field partner, external dataset integration, central database, water-quality testing or verified impact. Do not operate unsafe pumps. Do not publish personal or sensitive records. The repository is public; no explicit software license has yet been selected by its owner.
+
+## 2.0 preview modules
+- [VITA ATLAS](https://vaccuranse.github.io/vita-water/atlas.html): WPdx+ API request (up to 5,000 recent records, external connection not verified) and CSV import, latest dated observation per WPdx ID, regional summaries, source and date provenance, and JSON export. Historical water availability is not live functionality or potability. No actual dataset imported during development; tests use synthetic records. Run `node atlas-tests.cjs` (18 deterministic cases).
+- [VITA FIELD](https://vaccuranse.github.io/vita-water/field.html): self-reported pilot checklist, JSON export and reference directory. No certification or permission implied.
+- Remaining: real-device and live data validation, sensor collection and labeled dataset, integration agreement with existing platforms, backend/permissions, license selection, funding and local partner approval. No field trials or impact claims.
