@@ -8,15 +8,19 @@ on:
     paths:
       - atlas.html
       - wpdx-live-check.cjs
+      - wpdx-browser-check.cjs
       - .github/workflows/wpdx-live.yml
 permissions:
   contents: read
 jobs:
   wpdx:
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: node wpdx-live-check.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node wpdx-browser-check.cjs
