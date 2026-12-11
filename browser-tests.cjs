@@ -55,7 +55,14 @@ const server=http.createServer((req,res)=>{
   const fixture='#wpdx_id,#clean_country_name,#clean_adm1,#status_id,#report_date,#source\nA,Uganda,North,Yes,2024-01-01,Fixture\nA,Uganda,North,No,2025-01-01,Fixture';
   await page.setInputFiles('#file',{name:'fixture.csv',mimeType:'text/csv',buffer:Buffer.from(fixture)});
   await page.click('#import');await waitText(page,'#shown','1 IDs');assert((await text(page,'#rows')).includes('North'));
-  console.log('PASS Atlas CSV import and deduplication (synthetic fixture)');
+  assert(await page.locator('#saveSnapshot').isDisabled(),'CSV must not be persisted');
+  await page.route('https://data.waterpointdata.org/**',route=>route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify([{wpdx_id:'SYNTH-ATLAS-1',clean_country_name:'Uganda',status_id:'yes',report_date:'2024-01-01',source:'Synthetic test'}])}));
+  await page.click('#live');await waitText(page,'#message','Loaded.');
+  await page.click('#saveSnapshot');await waitText(page,'#snapshotStatus','Saved on');
+  await page.reload();await waitText(page,'#message','Saved public sample restored');
+  await waitText(page,'#shown','1 IDs');
+  await page.unroute('https://data.waterpointdata.org/**');
+  console.log('PASS Atlas CSV import, deduplication, explicit public sample save and reload (synthetic fixture)');
   await open(page,'fund.html');
   for(let i=0;i<6;i++)await page.fill('#cost'+i,i===0?'100':'0');
   await page.fill('#reserve','10');await page.click('#calc');await waitText(page,'#result','Total: 110 UGX');
@@ -67,6 +74,10 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
   await waitText(page,'#offline','Offline page cache checked');
   await ctx.setOffline(true);
+  await open(page,'atlas.html');await waitText(page,'#message','Saved public sample restored');await waitText(page,'#shown','1 IDs');
+  await page.click('#live');await waitText(page,'#message','Load failed:');await waitText(page,'#shown','1 IDs');
+  page.once('dialog',d=>d.accept());await page.click('#deleteSnapshot');await waitText(page,'#snapshotStatus','Saved sample deleted');
+  await page.reload();await waitText(page,'#shown','0 IDs');
   await open(page,'index.html');await waitText(page,'#demoCount','2');
   await open(page,'portal.html');await waitText(page,'#modules','VITA WATER LAB');
   await ctx.setOffline(false);
