@@ -17,3 +17,10 @@ VITA is not the first digital water monitoring system. The proposed contribution
 
 ## Status
 20 synthetic regression cases passed against the diagnostic engine; inline JavaScript and service worker syntax parsed. Browser interaction, offline behavior on physical devices, mechanic agreement and field impact have not been independently validated. No machine-learning model, water-quality testing, partner commitment, funding or restored water point is claimed.
+
+## Version 1.0 pilot software
+The standard India Mark II profile is based on SKAT–RWSN, *Installation & Maintenance Manual for the India Mark II Handpump* (2008), printed p. 27: https://www.engineeringforchange.org/wp-content/uploads/2015/08/mark2.pdf . The page was visually checked. Restart above five strokes after the specified 30-minute rest is flagged; below 10 L per 40 strokes is low discharge, and 10 to below 16 L is a review band in this profile. These are screening rules tied to the selected manual, not a universal specification. Extra-deep and other variants are unsupported. The alternative volume-difference leakage method remains unimplemented.
+
+The signal module computes sample count, duration, mean, centered RMS, centered peak, and zero crossings from a single numeric CSV channel with known sampling rate. These are descriptive features, not a trained classifier, anomaly detector, or proof of a fault. No raw sensor data are uploaded. Signal recording, calibration, labeled datasets, and independent validation remain future field work.
+
+The coordinate grid is a local schematic; no external water-point dataset or mapping provider is integrated. Maintenance records are user-entered and may not establish causality or drinking-water safety. The 45 deterministic regression cases passed in a JavaScript execution environment. Real browser and field validation remain outstanding.
