@@ -79,6 +79,14 @@ const server=http.createServer((req,res)=>{
   await open(page,'fund.html');
   for(let i=0;i<6;i++)await page.fill('#cost'+i,i===0?'100':'0');
   await page.fill('#reserve','10');await page.click('#calc');await waitText(page,'#result','Total: 110 UGX');
+  await page.selectOption('#currency','USD');
+  await waitText(page,'#result','Recalculate after editing.');
+  assert(!(await text(page,'#result')).includes('UGX'),'old currency total remained visible');
+  assert(await page.locator('#export').isDisabled(),'stale budget remained exportable');
+  await page.click('#calc');await waitText(page,'#result','Total: 110 USD');
+  const [budgetDownload]=await Promise.all([page.waitForEvent('download'),page.click('#export')]);
+  const budget=JSON.parse(fs.readFileSync(await budgetDownload.path(),'utf8'));
+  assert.equal(budget.currency,'USD');assert.equal(budget.total,110);
   await page.fill('#cost0','200');assert(await page.locator('#export').isDisabled());
   console.log('PASS budget calculation and invalidation');
   for(const name of ['field.html','sensor.html','repair.html','academy.html','status.html']){await open(page,name);assert((await page.locator('h1').innerText()).includes('VITA'))}
