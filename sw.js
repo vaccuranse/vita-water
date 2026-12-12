@@ -1,4 +1,4 @@
-const CACHE='vita-water-3.0-readiness-3';
+const CACHE='vita-water-3.0-readiness-4-fund';
 const ROOT=new URL('./',self.location.href);
 const FILES=['portal.html','index.html','atlas.html','field.html','sensor.html','repair.html','academy.html','fund.html','status.html','manifest.webmanifest','icon.svg'];
 const URLS=FILES.map(p=>new URL(p,ROOT).href);
