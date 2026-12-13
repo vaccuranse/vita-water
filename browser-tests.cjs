@@ -6,9 +6,13 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=__dirname;
 const allowed=new Set(['portal.html','index.html','atlas.html','field.html','sensor.html','repair.html','academy.html','fund.html','status.html','sw.js','manifest.webmanifest','icon.svg']);
+let partnerNetworkDown=false;
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
- const name=pathname==='/'?'index.html':pathname.slice(1);
+ if(partnerNetworkDown&&pathname.startsWith('/vita-water/')){res.destroy();return}
+ const fixture=pathname.replace(/^\/(?:vita-water|broken-vita)\//,'/');
+ const name=fixture==='/'?'index.html':fixture.slice(1);
+ if(pathname==='/broken-vita/atlas.html'){res.writeHead(503);res.end();return}
  if(!allowed.has(name)){res.writeHead(404);res.end();return}
  const mime=name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.js')?'application/javascript':name.endsWith('.svg')?'image/svg+xml':'application/manifest+json';
  res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-store'});
@@ -94,6 +98,34 @@ const server=http.createServer((req,res)=>{
   await open(page,'index.html');await waitText(page,'#demoCount','2');
   await open(page,'portal.html');await waitText(page,'#modules','VITA WATER LAB');
   await ctx.setOffline(false);
+  const rootContext=await browser.newContext();
+  let landing=await rootContext.newPage();track(landing);
+  const partnerRoot=base+'/vita-water/';
+  await landing.goto(partnerRoot);
+  await waitText(landing,'#offlineStatus','Offline cache ready on this device.');
+  await landing.close();partnerNetworkDown=true;await rootContext.setOffline(true);
+  landing=await rootContext.newPage();track(landing);
+  await landing.goto(partnerRoot);
+  await waitText(landing,'#offlineStatus','Offline cache ready on this device.');
+  await rootContext.setOffline(false);partnerNetworkDown=false;
+  assert(await landing.evaluate(async()=>{
+    const index=new URL('index.html',location.href);
+    const removed=await Promise.all((await caches.keys()).map(async key=>(await caches.open(key)).delete(index.href)));
+    return !!navigator.serviceWorker.controller&&removed.some(Boolean);
+  }),'failed to simulate missing cached index while retaining control');
+  await landing.reload();
+  await waitText(landing,'#offlineStatus','Export reports before leaving.');
+  partnerNetworkDown=true;await rootContext.setOffline(true);
+  await assert.rejects(landing.goto(partnerRoot),/net::ERR_FAILED/);
+  partnerNetworkDown=false;
+  await rootContext.close();
+  const broken=await browser.newContext();
+  const failedInstall=await broken.newPage();track(failedInstall);
+  await failedInstall.goto(base+'/broken-vita/');
+  await waitText(failedInstall,'#offlineStatus','Export reports before leaving.');
+  assert(!await failedInstall.evaluate(()=>!!navigator.serviceWorker.controller));
+  await broken.close();
+  console.log('PASS partner root offline reopen, truthful status with missing cache, and bounded failed install');
   assert.deepEqual(errors,[]);
   console.log('PASS page smoke tests, offline navigation and no uncaught page errors');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
