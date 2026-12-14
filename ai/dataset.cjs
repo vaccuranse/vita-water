@@ -1,4 +1,12 @@
 'use strict';
+function validTimestamp(v){
+ if(typeof v!=='string')return false;
+ const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(v);
+ if(!m||m[0]!==v)return false;
+ const [y,mo,d,h,mi,s]=m.slice(1).map(Number);
+ const leap=y%4===0&&(y%100!==0||y%400===0);
+ return mo>=1&&mo<=12&&d>=1&&d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][mo-1]&&h<24&&mi<60&&s<60&&Number.isFinite(Date.parse(v));
+}
 function prepare(rows){
  if(!Array.isArray(rows)||rows.length>100000)throw Error('invalid manifest');
  const seen=new Set(),models=new Map(),valid=[],excluded=[];
@@ -8,7 +16,7 @@ function prepare(rows){
   if(!r||!id(r.recording_id)||!id(r.site_code)||seen.has(r.recording_id))throw Error('invalid or duplicate recording ID / site');
   seen.add(r.recording_id);
   if(r.provenance!=='observed'||r.permission!==true||r.mechanic_reviewed!==true||r.label==='uncertain'){excluded.push({recording_id:r.recording_id,reason:'provenance_permission_review_or_uncertain'});continue;}
-  if(!['afridev','india_mark_ii'].includes(r.pump_model)||!['no_fault_observed','fault_observed'].includes(r.label)||typeof r.recorded_at!=='string'||!Number.isFinite(Date.parse(r.recorded_at))||!r.features||!['rms','peak','event_rate_hz'].every(k=>number(r.features[k]))||r.features.event_rate_hz<=0||r.features.peak<r.features.rms)throw Error('invalid measurement metadata');
+  if(!['afridev','india_mark_ii'].includes(r.pump_model)||!['no_fault_observed','fault_observed'].includes(r.label)||!validTimestamp(r.recorded_at)||!r.features||!['rms','peak','event_rate_hz'].every(k=>number(r.features[k]))||r.features.event_rate_hz<=0||r.features.peak<r.features.rms)throw Error('invalid measurement metadata');
   if(models.has(r.site_code)&&models.get(r.site_code)!==r.pump_model)throw Error('conflicting pump model at site');
   models.set(r.site_code,r.pump_model);
   valid.push({recording_id:r.recording_id,site_code:r.site_code,pump_model:r.pump_model,recorded_at:r.recorded_at,provenance:'observed',permission:true,mechanic_reviewed:true,label:r.label,features:{rms:r.features.rms,peak:r.features.peak,event_rate_hz:r.features.event_rate_hz}});
@@ -32,6 +40,8 @@ function selftest(){
  check(prepare([...rows,{...row('X',1,'fault_observed'),permission:false}]).excluded.length===1);
  function rejects(f){let ok=false;try{f()}catch(e){ok=true}check(ok)}
  rejects(()=>prepare([rows[0],rows[0]]));rejects(()=>prepare(rows.slice(0,2)));rejects(()=>prepare(rows.filter(r=>r.label==='fault_observed')));rejects(()=>prepare([...rows,{...row('A',3,'fault_observed'),pump_model:'india_mark_ii'}]));rejects(()=>prepare([...rows,{...row('X',1,'fault_observed'),features:{rms:3,peak:1,event_rate_hz:50}}]));
+ for(const recorded_at of ['2026-02-30T00:00:00Z','2025-02-29T00:00:00Z','01/02/2026','2026-01-01','2026-01-01T00:00:00','2026-01-01T24:00:00Z','2026-01-01T00:00:00Z\n'])rejects(()=>prepare([{...rows[0],recorded_at},...rows.slice(1)]));
+ for(const recorded_at of ['2024-02-29T00:00:00Z','2026-01-01T12:34:56.123+05:30','2026-01-01T12:34:56-03:00'])check(prepare([{...rows[0],recorded_at},...rows.slice(1)]).parts.train[0].recorded_at===recorded_at);
  return passed;
 }
 if(typeof require!=='undefined'&&require.main===module){
