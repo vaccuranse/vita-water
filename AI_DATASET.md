@@ -4,7 +4,7 @@ No trained classifier, real labeled samples or diagnostic performance claims.
 The program dataset.cjs validates a local research manifest and creates a deterministic site-grouped split. It does not read or upload raw motion recordings, train a model, infer a fault, or accept synthetic examples as field evidence.
 
 ## Input
-JSON array of recording metadata. Required fields: recording_id, site_code, pump_model (afridev or india_mark_ii), recorded_at (ISO timestamp), provenance (observed), permission (true), mechanic_reviewed (true), label (no_fault_observed, fault_observed or uncertain), features (finite nonnegative centered RMS, peak, event rate). Features must come from a consistent reviewed measurement protocol. Uncertain labels are excluded; exclusions are recorded. No personal data or exact locations. A manifest is a declaration, not independently authenticated evidence.
+JSON array of recording metadata. Required fields: recording_id, site_code, pump_model (afridev or india_mark_ii), recorded_at (ISO timestamp with seconds and explicit Z or ±HH:MM offset; optional fractional seconds; valid calendar date, hours 00–23, no leap seconds), provenance (observed), permission (true), mechanic_reviewed (true), label (no_fault_observed, fault_observed or uncertain), features (finite nonnegative centered RMS, peak, event rate). Features must come from a consistent reviewed measurement protocol. Uncertain labels are excluded; exclusions are recorded. No personal data or exact locations. A manifest is a declaration, not independently authenticated evidence.
 
 ## Commands
 Node.js 18+: node ai/dataset.cjs manifest.json split.json
