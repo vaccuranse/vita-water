@@ -27,3 +27,23 @@ check(a.toCSV([sample]).split('\n')[1]==='0,,,,0,0,9.8');
 return passed;
 })();
 console.log(passed+'/'+passed+' sensor cases passed');
+
+async function permissionLifecycle(){
+  const assert=require('node:assert/strict');
+  const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  for(const event of ['visibilitychange','pagehide','none']){
+    const els={},handlers={},listeners={};let resolve;
+    const doc={hidden:false,getElementById:id=>els[id]??(els[id]={value:'10',setAttribute(){}}),addEventListener:(k,v)=>handlers[k]=v};
+    const motion={requestPermission:()=>new Promise(r=>resolve=r)};
+    const win={isSecureContext:true,DeviceMotionEvent:motion,addEventListener:(k,v)=>listeners[k]=v,removeEventListener:k=>delete listeners[k]};
+    new Function('document','window','DeviceMotionEvent','navigator','performance','setTimeout','clearTimeout','confirm',scripts.join('\n'))(doc,win,motion,{}, {now:()=>0},()=>1,()=>{},()=>true);
+    const pending=els.start.onclick();
+    if(event==='visibilitychange'){doc.hidden=true;handlers.visibilitychange();doc.hidden=false;}
+    if(event==='pagehide')listeners.pagehide();
+    resolve('granted');await pending;
+    assert.equal(Boolean(listeners.devicemotion),event==='none',event);
+    assert.equal(els.start.disabled,event==='none',event);
+  }
+  console.log('3/3 sensor permission lifecycle cases passed');
+}
+permissionLifecycle().catch(e=>{console.error(e);process.exitCode=1});
