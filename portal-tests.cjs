@@ -11,3 +11,16 @@ for(const [lang,t] of Object.entries(labels)){assert.equal(t.modules.length,9);a
 for(const [name,href] of entries){if(href.startsWith('./'))assert(fs.existsSync(path.join(root,href.slice(2))),name)}
 const manifest=JSON.parse(read('manifest.webmanifest'));assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./portal.html');assert.equal(manifest.scope,'./');for(const icon of manifest.icons){assert(fs.existsSync(path.join(root,icon.src.slice(2))));assert(sw.includes("'"+icon.src.slice(2)+"'"))}
 console.log('Portal checks passed: '+pages.length+' HTML pages, '+scripts+' inline scripts, 4 locale dictionaries, 9 modules, manifest, links and cache references. This is static validation, not browser execution.');
+
+
+{
+ const nodes={quiz:{append(){},querySelector(){return {value:1}},addEventListener(k,f){this[k]=f}},grade:{},result:{textContent:''}};
+ const document={getElementById:k=>nodes[k],createElement:()=>({append(){}}),createTextNode:x=>x};
+ vm.runInNewContext(read('academy.html').match(/<script>([\s\S]*?)<\/script>/)[1],{document});
+ nodes.grade.onclick();
+ assert.equal(nodes.result.textContent,'4/5 correct. This is not a certification.');
+ nodes.quiz.change?.();
+ assert.equal(nodes.result.textContent,'','Changing an answer must invalidate the old score');
+ nodes.grade.onclick();
+ assert.equal(nodes.result.textContent,'4/5 correct. This is not a certification.');
+}
